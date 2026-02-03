@@ -1,0 +1,125 @@
+stealabrainrot/
+│── index.html      (login / registrazione)
+│── dashboard.html  (scambi)
+│── admin.html      (solo Rebluone)
+│── style.css
+│── app.js
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Steal a Brainrot – Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🧠 Steal a Brainrot</h1>
+
+<div class="box">
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <input id="username" placeholder="Username">
+  <button onclick="register()">Registrati</button>
+  <button onclick="login()">Login</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+body {
+  background:#0f0f0f;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+
+.box {
+  background:#1e1e1e;
+  padding:20px;
+  width:300px;
+  margin:auto;
+  border-radius:10px;
+}
+
+input, button {
+  width:100%;
+  margin:5px 0;
+  padding:10px;
+}
+
+button {
+  background:#6a00ff;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+<h2>Scambi disponibili</h2>
+
+<input id="offro" placeholder="Cosa offri">
+<input id="voglio" placeholder="Cosa vuoi">
+<button onclick="creaScambio()">Crea Scambio</button>
+
+<ul id="lista"></ul>
+
+<a href="STEAL_BROS_LINK">🚪 Entra nel server sicuro</a>
+
+<script src="app.js"></script>
+<h1>Admin Panel – Rebluone</h1>
+<ul id="utenti"></ul>
+
+<script src="app.js"></script>
+// FIREBASE CONFIG (da inserire)
+const firebaseConfig = {
+  apiKey: "TUO_API_KEY",
+  authDomain: "stealabrainrot.firebaseapp.com",
+  projectId: "stealabrainrot"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// REGISTRAZIONE
+function register() {
+  auth.createUserWithEmailAndPassword(
+    email.value, password.value
+  ).then(user => {
+    db.collection("users").doc(user.user.uid).set({
+      username: username.value,
+      scambi_ok: 0,
+      scam: 0,
+      bannato: false
+    });
+    window.location = "dashboard.html";
+  });
+}
+
+// LOGIN
+function login() {
+  auth.signInWithEmailAndPassword(
+    email.value, password.value
+  ).then(() => {
+    window.location = "dashboard.html";
+  });
+}
+
+// CREA SCAMBIO
+function creaScambio() {
+  db.collection("scambi").add({
+    offre: offro.value,
+    vuole: voglio.value,
+    stato: "APERTO"
+  });
+}
+
+// BAN AUTOMATICO
+function segnala(uid) {
+  const ref = db.collection("users").doc(uid);
+  ref.get().then(doc => {
+    let scam = doc.data().scam + 1;
+    ref.update({
+      scam: scam,
+      bannato: scam >= 2
+    });
+  });
+}
